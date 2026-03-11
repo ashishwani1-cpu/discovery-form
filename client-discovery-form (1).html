@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Client Discovery Form – Ashish Wani | Financial Planner</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #f8f7ff 0%, #eef2ff 50%, #f5f3ff 100%);
+    padding: 24px 16px 48px;
+    color: #1f2937;
+  }
+  .container { max-width: 640px; margin: 0 auto; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 28px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #fff; border-radius: 50px; padding: 8px 20px;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.12); margin-bottom: 14px;
+    font-size: 13px; font-weight: 700; color: #6366f1; letter-spacing: 0.05em;
+  }
+  .header h1 { font-size: 26px; font-weight: 800; color: #1f2937; margin-bottom: 6px; }
+  .header p { font-size: 13px; color: #9ca3af; }
+
+  /* Progress */
+  .progress-card {
+    background: #fff; border-radius: 16px; padding: 20px;
+    margin-bottom: 20px; box-shadow: 0 2px 16px rgba(99,102,241,0.07);
+  }
+  .steps-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .step-dot {
+    display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; cursor: default;
+  }
+  .step-dot.clickable { cursor: pointer; }
+  .step-circle {
+    width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 18px; background: #f3f4f6; transition: all 0.3s;
+  }
+  .step-circle.active { background: #6366f1; box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
+  .step-circle.done { background: #10b981; font-size: 15px; }
+  .progress-bar-bg { background: #f3f4f6; border-radius: 10px; height: 6px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border-radius: 10px; transition: width 0.4s ease;
+  }
+  .progress-labels { display: flex; justify-content: space-between; margin-top: 8px; }
+  .progress-labels span { font-size: 12px; color: #9ca3af; }
+  .progress-labels .step-name { font-size: 12px; font-weight: 600; color: #6366f1; }
+
+  /* Form Card */
+  .form-card {
+    background: #fff; border-radius: 20px; padding: 28px;
+    box-shadow: 0 4px 24px rgba(99,102,241,0.08); margin-bottom: 20px;
+  }
+  .section-title { font-size: 18px; font-weight: 700; color: #1f2937; margin-bottom: 6px; }
+  .section-bar {
+    height: 3px; width: 40px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border-radius: 10px; margin-bottom: 24px;
+  }
+
+  /* Inputs */
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 5px; letter-spacing: 0.03em; }
+  .hint { font-size: 11px; color: #9ca3af; margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px; border-radius: 10px;
+    border: 1.5px solid #e5e7eb; font-size: 14px; color: #1f2937;
+    outline: none; background: #fafafa; font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #6366f1; }
+  .form-group textarea { resize: vertical; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+
+  /* Radio Pills */
+  .radio-group { margin-bottom: 20px; }
+  .radio-group label.group-label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 10px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill {
+    padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    border: 1.5px solid #e5e7eb; background: #fff; color: #4a5568;
+    cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .pill.selected { background: #6366f1; color: #fff; border-color: #6366f1; }
+
+  /* Goal Grid */
+  .goals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .goal-card {
+    padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    border: 2px solid #e5e7eb; background: #fff; color: #6b7280;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    transition: all 0.2s; user-select: none;
+  }
+  .goal-card.selected { background: #eef2ff; color: #4f46e5; border-color: #6366f1; }
+  .goal-card .check { margin-left: auto; }
+  .goal-emoji { font-size: 20px; }
+
+  /* Info Boxes */
+  .info-box { border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .info-box.green { background: #f0fdf4; }
+  .info-box.yellow { background: #fefce8; }
+  .info-box.purple { background: #f5f3ff; }
+  .info-box.orange { background: #fff7ed; }
+  .info-box .box-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .info-box.green .box-title { color: #15803d; }
+  .info-box.yellow .box-title { color: #ca8a04; }
+  .info-box.purple .box-title { color: #6366f1; }
+  .info-box.orange .box-title { color: #c2410c; }
+  .info-box p { font-size: 12px; line-height: 1.6; }
+  .info-box.green p { color: #4b7c59; }
+  .info-box.yellow p { color: #92400e; }
+  .info-box.purple p { color: #4f46e5; }
+  .info-box.orange p { color: #9a3412; }
+  #surplus-display { font-size: 13px; color: #15803d; font-weight: 700; margin-top: 10px; display: none; }
+  #retirement-calc { background: #ede9fe; border-radius: 8px; padding: 12px; margin-top: 10px; display: none; }
+  #retirement-calc p { font-size: 13px; color: #4f46e5; font-weight: 700; }
+  #retirement-calc small { font-size: 11px; color: #7c3aed; }
+
+  /* Children */
+  .children-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .add-btn {
+    padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: #6366f1; color: #fff; border: none; cursor: pointer;
+  }
+  .child-card {
+    background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .child-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .child-card-header span { font-size: 13px; font-weight: 700; color: #374151; }
+  .remove-btn { font-size: 11px; color: #ef4444; border: none; background: none; cursor: pointer; }
+  .child-age-note { font-size: 12px; color: #6366f1; font-weight: 600; margin-top: 4px; }
+  .no-children { font-size: 13px; color: #9ca3af; text-align: center; padding: 16px 0; }
+
+  /* Gradient Banner */
+  .cta-banner {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 16px; padding: 20px; color: #fff; margin-top: 16px;
+  }
+  .cta-banner h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .cta-banner p { font-size: 13px; opacity: 0.9; line-height: 1.6; }
+  .cta-banner small { font-size: 12px; opacity: 0.75; display: block; margin-top: 8px; }
+
+  /* Nav Buttons */
+  .nav-row { display: flex; gap: 12px; }
+  .btn-back {
+    flex: 1; padding: 14px; border-radius: 14px;
+    border: 2px solid #6366f1; background: #fff; color: #6366f1;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-next {
+    flex: 2; padding: 14px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+  }
+  .footer-note { text-align: center; font-size: 11px; color: #d1d5db; margin-top: 20px; }
+
+  /* Success Screen */
+  .success-screen {
+    display: none; text-align: center; background: #fff;
+    border-radius: 24px; padding: 48px 32px;
+    box-shadow: 0 20px 60px rgba(99,102,241,0.15);
+  }
+  .success-screen .emoji { font-size: 64px; margin-bottom: 16px; }
+  .success-screen h2 { font-size: 26px; font-weight: 800; color: #1f2937; margin-bottom: 8px; }
+  .success-screen p { color: #6b7280; font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+  .summary-box { background: #f5f3ff; border-radius: 12px; padding: 16px; text-align: left; margin-bottom: 24px; }
+  .summary-box p { font-size: 12px; color: #374151; margin-bottom: 4px; }
+  .summary-box .sum-title { font-size: 13px; font-weight: 700; color: #6366f1; margin-bottom: 8px; }
+  .reset-btn {
+    padding: 12px 28px; border-radius: 12px; background: #6366f1;
+    color: #fff; border: none; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .goals-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">🎯 CLIENT DISCOVERY FORM</div>
+    <h1>Let's Plan Your Financial Future</h1>
+    <p>Takes ~5 minutes &nbsp;•&nbsp; Completely Confidential &nbsp;•&nbsp; By Ashish Wani | MFD & Certified Financial Planner</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-card">
+    <div class="steps-row">
+      <div class="step-dot" id="dot-1"><div class="step-circle active" id="circle-1">👤</div></div>
+      <div class="step-dot" id="dot-2"><div class="step-circle" id="circle-2">👨‍👩‍👧</div></div>
+      <div class="step-dot" id="dot-3"><div class="step-circle" id="circle-3">💰</div></div>
+      <div class="step-dot" id="dot-4"><div class="step-circle" id="circle-4">🎯</div></div>
+      <div class="step-dot" id="dot-5"><div class="step-circle" id="circle-5">📊</div></div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-labels">
+      <span id="step-counter">Step 1 of 5</span>
+      <span class="step-name" id="step-name">👤 Personal Details</span>
+    </div>
+  </div>
+
+  <!-- Form Steps -->
+  <div class="form-card">
+
+    <!-- STEP 1 -->
+    <div id="step-1">
+      <div class="section-title">👤 Personal Details</div>
+      <div class="section-bar"></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="name" placeholder="Rahul Sharma" /></div>
+        <div class="form-group"><label>Date of Birth *</label><input type="date" id="dob" /></div>
+        <div class="form-group"><label>Mobile Number *</label><input type="tel" id="phone" placeholder="+91 98765 43210" /></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="email" placeholder="email@example.com" /></div>
+        <div class="form-group"><label>City / Location</label><input type="text" id="city" placeholder="Mumbai" /></div>
+      </div>
+      <div class="form-group">
+        <label>Occupation *</label>
+        <select id="occupation">
+          <option value="">Select...</option>
+          <option value="salaried">Salaried – Private Sector</option>
+          <option value="salaried_govt">Salaried – Government</option>
+          <option value="self_employed">Self Employed / Business</option>
+          <option value="professional">Professional (Doctor/CA/Lawyer)</option>
+          <option value="retired">Retired</option>
+          <option value="homemaker">Homemaker</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Employer / Business Name</label><input type="text" id="employer" placeholder="Company or business name" /></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step-2" style="display:none">
+      <div class="section-title">👨‍👩‍👧 Family & Dependents</div>
+      <div class="section-bar"></div>
+      <div class="radio-group">
+        <label class="group-label">Marital Status *</label>
+        <div class="pills" id="marital-pills">
+          <div class="pill" data-group="marital" data-val="single">Single</div>
+          <div class="pill" data-group="marital" data-val="married">Married</div>
+          <div class="pill" data-group="marital" data-val="divorced">Divorced</div>
+          <div class="pill" data-group="marital" data-val="widowed">Widowed</div>
+        </div>
+      </div>
+
+      <div id="spouse-section" style="display:none">
+        <div class="info-box purple">
+          <div class="box-title">Spouse Details</div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="form-group"><label>Spouse Name</label><input type="text" id="spouseName" placeholder="Spouse full name"/></div>
+            <div class="form-group"><label>Spouse Date of Birth</label><input type="date" id="spouseDob"/></div>
+          </div>
+          <div class="form-group">
+            <label>Spouse Occupation</label>
+            <select id="spouseOccupation">
+              <option value="">Select...</option>
+              <option>Salaried</option><option>Self Employed / Business</option>
+              <option>Homemaker</option><option>Professional</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div class="children-header">
+          <label style="font-size:13px;font-weight:600;color:#4a5568">Children</label>
+          <button class="add-btn" onclick="addChild()">+ Add Child</button>
+        </div>
+        <div id="children-list"></div>
+        <div id="no-children-msg" class="no-children">No children added yet</div>
+      </div>
+
+      <div class="form-group">
+        <label>Dependent Parents / In-Laws</label>
+        <select id="dependentParents">
+          <option value="">Select...</option>
+          <option value="none">None</option>
+          <option value="parents">My Parents</option>
+          <option value="inlaws">In-Laws</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step-3" style="display:none">
+      <div class="section-title">💰 Financial Snapshot</div>
+      <div class="section-bar"></div>
+      <div class="info-box green">
+        <div class="box-title">💡 Why we ask this</div>
+        <p>Your household surplus helps us calculate how much you can invest monthly and what corpus you can build. Please share approximate monthly figures in ₹.</p>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Your Monthly Income (Net) *</label><input type="number" id="monthlyIncome" placeholder="75000" oninput="calcSurplus()"/></div>
+        <div class="form-group" id="spouse-income-group" style="display:none"><label>Spouse Monthly Income (Net)</label><input type="number" id="spouseIncome" placeholder="40000" oninput="calcSurplus()"/></div>
+      </div>
+      <div class="info-box yellow">
+        <div class="box-title">Monthly Household Expenses *</div>
+        <p>Exclude: EMIs, SIPs, insurance premiums, school fees.<br>Include: groceries, utilities, dining, fuel, subscriptions, household help.</p>
+        <div class="form-group" style="margin-top:12px;margin-bottom:0">
+          <input type="number" id="monthlyHousehold" placeholder="35000" oninput="calcSurplus()" style="border-color:#fcd34d;background:#fffbeb"/>
+        </div>
+        <div id="surplus-display">💰 Estimated Monthly Investable Surplus: ₹<span id="surplus-val"></span></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Current Monthly SIP Amount</label>
+          <div class="hint">Total across all funds</div>
+          <input type="number" id="currentSIP" placeholder="10000"/>
+        </div>
+        <div class="form-group">
+          <label>Total Existing Investments</label>
+          <div class="hint">MF + FD + Stocks + PPF etc.</div>
+          <input type="number" id="currentInvestments" placeholder="500000"/>
+        </div>
+        <div class="form-group">
+          <label>Life Insurance Cover (Sum Assured)</label>
+          <input type="number" id="existingInsurance" placeholder="5000000"/>
+        </div>
+        <div class="form-group">
+          <label>Total Outstanding Liabilities</label>
+          <div class="hint">Home loan + car + personal loans</div>
+          <input type="number" id="liabilities" placeholder="2000000"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step-4" style="display:none">
+      <div class="section-title">🎯 Goals & Dreams</div>
+      <div class="section-bar"></div>
+      <label style="font-size:13px;font-weight:600;color:#4a5568;display:block;margin-bottom:12px">Select Your Financial Goals *</label>
+      <div class="goals-grid">
+        <div class="goal-card" data-goal="retirement" onclick="toggleGoal(this)"><span class="goal-emoji">🏖️</span> Retirement Planning</div>
+        <div class="goal-card" data-goal="childEducation" onclick="toggleGoal(this)"><span class="goal-emoji">🎓</span> Child's Education</div>
+        <div class="goal-card" data-goal="childMarriage" onclick="toggleGoal(this)"><span class="goal-emoji">💍</span> Child's Marriage</div>
+        <div class="goal-card" data-goal="emergency" onclick="toggleGoal(this)"><span class="goal-emoji">🛡️</span> Emergency Fund</div>
+        <div class="goal-card" data-goal="home" onclick="toggleGoal(this)"><span class="goal-emoji">🏠</span> Buy a Home</div>
+        <div class="goal-card" data-goal="vehicle" onclick="toggleGoal(this)"><span class="goal-emoji">🚗</span> Buy a Vehicle</div>
+        <div class="goal-card" data-goal="travel" onclick="toggleGoal(this)"><span class="goal-emoji">✈️</span> Dream Vacation</div>
+        <div class="goal-card" data-goal="wealth" onclick="toggleGoal(this)"><span class="goal-emoji">📈</span> Wealth Creation</div>
+      </div>
+
+      <div id="retirement-section" style="display:none">
+        <div class="info-box purple">
+          <div class="box-title">🏖️ Retirement Goal Details</div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="form-group">
+              <label>Desired Retirement Age *</label>
+              <input type="number" id="retirementAge" placeholder="60" oninput="calcRetirement()" style="border-color:#c4b5fd"/>
+            </div>
+            <div class="form-group">
+              <label>Monthly Income Needed at Retirement *</label>
+              <div class="hint">In today's value (₹)</div>
+              <input type="number" id="retirementMonthlyNeed" placeholder="75000" oninput="calcRetirement()" style="border-color:#c4b5fd"/>
+            </div>
+          </div>
+          <div id="retirement-calc">
+            <p id="retirement-calc-text"></p>
+            <small>*Detailed calculation done post-inflation and expected returns analysis</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="child-goals-warning" style="display:none">
+        <div class="info-box yellow">
+          <div class="box-title">⚠️ Children Details Missing</div>
+          <p>Please go back to Step 2 and add your children's details to calculate education/marriage goals automatically.</p>
+        </div>
+      </div>
+      <div id="children-goals-display"></div>
+
+      <div id="emergency-section" style="display:none">
+        <div class="info-box orange">
+          <div class="box-title">🛡️ Emergency Fund</div>
+          <p id="emergency-text">Will be calculated based on your monthly expenses (6 months recommended).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div id="step-5" style="display:none">
+      <div class="section-title">📊 Risk & Investment Profile</div>
+      <div class="section-bar"></div>
+
+      <div class="radio-group">
+        <label class="group-label">How would you describe your risk appetite? *</label>
+        <div class="hint" style="margin-bottom:10px">Conservative = Safety first &nbsp;|&nbsp; Moderate = Balanced &nbsp;|&nbsp; Aggressive = High growth, can handle dips</div>
+        <div class="pills">
+          <div class="pill" data-group="risk" data-val="conservative">🛡️ Conservative</div>
+          <div class="pill" data-group="risk" data-val="moderate">⚖️ Moderate</div>
+          <div class="pill" data-group="risk" data-val="aggressive">🚀 Aggressive</div>
+        </div>
+      </div>
+
+      <div class="radio-group">
+        <label class="group-label">Your investing experience *</label>
+        <div class="pills">
+          <div class="pill" data-group="experience" data-val="beginner">First Time</div>
+          <div class="pill" data-group="experience" data-val="some">1–3 Years</div>
+          <div class="pill" data-group="experience" data-val="experienced">3–7 Years</div>
+          <div class="pill" data-group="experience" data-val="expert">7+ Years</div>
+        </div>
+      </div>
+
+      <div class="radio-group">
+        <label class="group-label">If your SIP portfolio drops 20% in a market crash, you would: *</label>
+        <div class="hint" style="margin-bottom:10px">This helps us understand your behavioral response to volatility</div>
+        <div class="pills">
+          <div class="pill" data-group="reaction" data-val="stop">⛔ Stop SIPs</div>
+          <div class="pill" data-group="reaction" data-val="wait">⏸️ Wait & Watch</div>
+          <div class="pill" data-group="reaction" data-val="continue">▶️ Continue SIPs</div>
+          <div class="pill" data-group="reaction" data-val="increase">⬆️ Increase SIPs</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>How did you hear about us?</label>
+        <select id="hearAboutUs">
+          <option value="">Select...</option>
+          <option value="referral">Friend / Family Referral</option>
+          <option value="social">Instagram / LinkedIn</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="google">Google Search</option>
+          <option value="workshop">Workshop / Seminar</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Any specific concerns or questions you'd like us to address?</label>
+        <textarea id="additionalNotes" rows="4" placeholder="E.g. I want to retire early, I have no insurance, I am confused about which funds to pick..."></textarea>
+      </div>
+
+      <div class="cta-banner">
+        <h3>🎉 Almost Done!</h3>
+        <p>Thank you for sharing your details. Based on this, I'll prepare a personalized financial plan covering your goals, recommended SIP amount, and suggested portfolio.</p>
+        <small>📋 Regular Mutual Fund Plans &nbsp;•&nbsp; AMFI Registered MFD &nbsp;•&nbsp; SEBI Compliant Advice</small>
+      </div>
+    </div>
+
+  </div><!-- /form-card -->
+
+  <!-- Nav Buttons -->
+  <div class="nav-row" id="nav-row">
+    <button class="btn-back" id="btn-back" onclick="prevStep()" style="display:none">← Back</button>
+    <button class="btn-next" id="btn-next" onclick="nextStep()">Continue →</button>
+  </div>
+
+  <!-- Success Screen -->
+  <div class="success-screen" id="success-screen">
+    <div class="emoji">✅</div>
+    <h2>Form Submitted!</h2>
+    <p>Thank you! Your discovery form has been received. I will review your details and reach out within 24 hours with a personalised financial roadmap.</p>
+    <div class="summary-box" id="summary-box">
+      <div class="sum-title">Quick Summary</div>
+      <div id="summary-content"></div>
+    </div>
+    <button class="reset-btn" onclick="resetForm()">Fill Another Form</button>
+  </div>
+
+  <p class="footer-note">🔒 Your data is confidential &nbsp;•&nbsp; Regular Plans Only &nbsp;•&nbsp; AMFI Registered MFD</p>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+  let children = [];
+  let childCounter = 0;
+
+  const stepNames = ["👤 Personal Details","👨‍👩‍👧 Family & Dependents","💰 Financial Snapshot","🎯 Goals & Dreams","📊 Risk & Profile"];
+
+  function showStep(n) {
+    for (let i = 1; i <= totalSteps; i++) {
+      document.getElementById('step-' + i).style.display = (i === n) ? 'block' : 'none';
+      const circle = document.getElementById('circle-' + i);
+      circle.className = 'step-circle';
+      if (i < n) { circle.className += ' done'; circle.textContent = '✓'; }
+      else if (i === n) { circle.className += ' active'; circle.textContent = ['👤','👨‍👩‍👧','💰','🎯','📊'][i-1]; }
+      else { circle.textContent = ['👤','👨‍👩‍👧','💰','🎯','📊'][i-1]; }
+    }
+    document.getElementById('step-counter').textContent = `Step ${n} of ${totalSteps}`;
+    document.getElementById('step-name').textContent = stepNames[n-1];
+    document.getElementById('progress-fill').style.width = ((n-1)/(totalSteps-1)*100) + '%';
+    document.getElementById('btn-back').style.display = n > 1 ? 'inline-flex' : 'none';
+    document.getElementById('btn-next').textContent = n < totalSteps ? 'Continue →' : '🎯 Submit My Goals';
+    if (n === 3) {
+      const isMarried = document.querySelector('[data-group="marital"].selected')?.dataset.val === 'married';
+      document.getElementById('spouse-income-group').style.display = isMarried ? 'block' : 'none';
+    }
+    if (n === 4) updateGoalDetails();
+  }
+
+  function nextStep() {
+    if (currentStep < totalSteps) { currentStep++; showStep(currentStep); }
+    else submitForm();
+  }
+  function prevStep() {
+    if (currentStep > 1) { currentStep--; showStep(currentStep); }
+  }
+
+  // Pills
+  document.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', function() {
+      const group = this.dataset.group;
+      document.querySelectorAll(`[data-group="${group}"]`).forEach(p => p.classList.remove('selected'));
+      this.classList.add('selected');
+      if (group === 'marital') {
+        const val = this.dataset.val;
+        document.getElementById('spouse-section').style.display = val === 'married' ? 'block' : 'none';
+      }
+    });
+  });
+
+  // Goals
+  function toggleGoal(el) {
+    el.classList.toggle('selected');
+    const hasCheck = el.querySelector('.check');
+    if (el.classList.contains('selected')) {
+      if (!hasCheck) { const c = document.createElement('span'); c.className='check'; c.textContent='✓'; el.appendChild(c); }
+    } else { if (hasCheck) hasCheck.remove(); }
+    updateGoalDetails();
+  }
+
+  function updateGoalDetails() {
+    const selectedGoals = [...document.querySelectorAll('.goal-card.selected')].map(g => g.dataset.goal);
+    document.getElementById('retirement-section').style.display = selectedGoals.includes('retirement') ? 'block' : 'none';
+
+    const hasChildGoal = selectedGoals.includes('childEducation') || selectedGoals.includes('childMarriage');
+    document.getElementById('child-goals-warning').style.display = (hasChildGoal && children.length === 0) ? 'block' : 'none';
+
+    const cgd = document.getElementById('children-goals-display');
+    cgd.innerHTML = '';
+    if (hasChildGoal && children.length > 0) {
+      children.forEach(c => {
+        if (!c.name || !c.dob) return;
+        const age = calcAge(c.dob);
+        const div = document.createElement('div');
+        div.className = 'info-box green';
+        div.style.marginBottom = '12px';
+        div.innerHTML = `<div class="box-title">${c.name} | Age: ${age} yrs</div>
+          ${selectedGoals.includes('childEducation') ? `<p>🎓 Higher Education goal in ~${Math.max(0,18-age)} years</p>` : ''}
+          ${selectedGoals.includes('childMarriage') ? `<p>💍 Marriage goal in ~${Math.max(0,26-age)} years</p>` : ''}`;
+        cgd.appendChild(div);
+      });
+    }
+
+    const emergSec = document.getElementById('emergency-section');
+    emergSec.style.display = selectedGoals.includes('emergency') ? 'block' : 'none';
+    if (selectedGoals.includes('emergency')) {
+      const hh = parseInt(document.getElementById('monthlyHousehold')?.value || 0);
+      document.getElementById('emergency-text').textContent = hh
+        ? `Recommended: ₹${(hh*6).toLocaleString('en-IN')} (6 months of household expenses)`
+        : 'Will be calculated based on your monthly expenses (6 months recommended).';
+    }
+    calcRetirement();
+  }
+
+  function calcAge(dob) {
+    const diff = Date.now() - new Date(dob).getTime();
+    return Math.floor(diff / (1000*60*60*24*365.25));
+  }
+
+  function calcSurplus() {
+    const inc = parseInt(document.getElementById('monthlyIncome').value || 0);
+    const spInc = parseInt(document.getElementById('spouseIncome')?.value || 0);
+    const hh = parseInt(document.getElementById('monthlyHousehold').value || 0);
+    const surplus = inc + spInc - hh;
+    const disp = document.getElementById('surplus-display');
+    if (inc && hh) {
+      disp.style.display = 'block';
+      document.getElementById('surplus-val').textContent = surplus.toLocaleString('en-IN');
+    } else { disp.style.display = 'none'; }
+  }
+
+  function calcRetirement() {
+    const dob = document.getElementById('dob')?.value;
+    const retAge = parseInt(document.getElementById('retirementAge')?.value || 0);
+    const monthlyNeed = parseInt(document.getElementById('retirementMonthlyNeed')?.value || 0);
+    const calc = document.getElementById('retirement-calc');
+    if (!retAge) { calc.style.display = 'none'; return; }
+    const currentAge = dob ? calcAge(dob) : null;
+    const yrsLeft = currentAge ? retAge - currentAge : null;
+    const corpus = monthlyNeed ? monthlyNeed * 300 : null;
+    let text = '';
+    if (yrsLeft !== null) text += `⏱ ${yrsLeft} years to retirement`;
+    if (corpus) text += ` • Approx. Corpus Needed: ₹${corpus.toLocaleString('en-IN')} (25× rule estimate)`;
+    if (text) { calc.style.display = 'block'; document.getElementById('retirement-calc-text').textContent = text; }
+    else { calc.style.display = 'none'; }
+  }
+
+  // Children
+  function addChild() {
+    childCounter++;
+    const id = childCounter;
+    children.push({ id, name:'', dob:'', gender:'' });
+    renderChildren();
+  }
+  function removeChild(id) {
+    children = children.filter(c => c.id !== id);
+    renderChildren();
+    updateGoalDetails();
+  }
+  function renderChildren() {
+    const list = document.getElementById('children-list');
+    list.innerHTML = '';
+    document.getElementById('no-children-msg').style.display = children.length === 0 ? 'block' : 'none';
+    children.forEach((child, idx) => {
+      const div = document.createElement('div');
+      div.className = 'child-card';
+      div.innerHTML = `
+        <div class="child-card-header">
+          <span>Child ${idx+1}</span>
+          <button class="remove-btn" onclick="removeChild(${child.id})">Remove</button>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label style="font-size:12px">Child's Name</label>
+            <input type="text" placeholder="Name" value="${child.name}" oninput="updateChild(${child.id},'name',this.value)" style="padding:9px 12px;font-size:13px"/>
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Date of Birth</label>
+            <input type="date" value="${child.dob}" oninput="updateChild(${child.id},'dob',this.value)" style="padding:9px 12px;font-size:13px"/>
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px">Gender</label>
+            <select onchange="updateChild(${child.id},'gender',this.value)" style="padding:9px 12px;font-size:13px">
+              <option value="">Select</option>
+              <option value="boy" ${child.gender==='boy'?'selected':''}>Boy</option>
+              <option value="girl" ${child.gender==='girl'?'selected':''}>Girl</option>
+            </select>
+          </div>
+        </div>
+        ${child.dob ? `<p class="child-age-note">Age: ${calcAge(child.dob)} years &nbsp;•&nbsp; Years to 18: ${Math.max(0,18-calcAge(child.dob))} yrs</p>` : ''}`;
+      list.appendChild(div);
+    });
+  }
+  function updateChild(id, key, val) {
+    const c = children.find(c => c.id === id);
+    if (c) { c[key] = val; renderChildren(); updateGoalDetails(); }
+  }
+
+  // Submit
+  function submitForm() {
+    document.querySelector('.form-card').style.display = 'none';
+    document.getElementById('nav-row').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'block';
+
+    const name = document.getElementById('name').value;
+    const income = document.getElementById('monthlyIncome').value;
+    const selectedGoals = [...document.querySelectorAll('.goal-card.selected')].map(g => g.textContent.trim().replace('✓','').trim());
+    const retAge = document.getElementById('retirementAge').value;
+
+    let html = '';
+    if (name) html += `<p>👤 Name: <strong>${name}</strong></p>`;
+    if (income) html += `<p>💰 Monthly Income: <strong>₹${parseInt(income).toLocaleString('en-IN')}</strong></p>`;
+    if (selectedGoals.length) html += `<p>🎯 Goals Selected: <strong>${selectedGoals.length}</strong></p>`;
+    if (retAge) html += `<p>🏖️ Target Retirement Age: <strong>${retAge}</strong></p>`;
+    if (children.length) html += `<p>👶 Children: <strong>${children.map(c=>c.name||'Child').join(', ')}</strong></p>`;
+    document.getElementById('summary-content').innerHTML = html;
+  }
+
+  function resetForm() {
+    location.reload();
+  }
+
+  showStep(1);
+</script>
+</body>
+</html>
