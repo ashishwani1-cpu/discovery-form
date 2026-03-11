@@ -656,22 +656,60 @@
   // Submit
   function submitForm() {
 
-  const name = document.getElementById('name').value;
-  const income = document.getElementById('monthlyIncome').value;
-  const retAge = document.getElementById('retirementAge').value;
-
   const selectedGoals = [...document.querySelectorAll('.goal-card.selected')]
     .map(g => g.textContent.trim().replace('✓','').trim());
 
+  const maritalStatus = document.querySelector('[data-group="marital"].selected')?.dataset.val || "";
+  const risk = document.querySelector('[data-group="risk"].selected')?.dataset.val || "";
+  const experience = document.querySelector('[data-group="experience"].selected')?.dataset.val || "";
+  const reaction = document.querySelector('[data-group="reaction"].selected')?.dataset.val || "";
+
   const formData = {
-    name: name,
-    monthlyIncome: income,
-    retirementAge: retAge,
-    goals: selectedGoals.join(", ")
+
+    name: document.getElementById('name')?.value || "",
+    dob: document.getElementById('dob')?.value || "",
+    phone: document.getElementById('phone')?.value || "",
+    email: document.getElementById('email')?.value || "",
+    city: document.getElementById('city')?.value || "",
+    occupation: document.getElementById('occupation')?.value || "",
+    employer: document.getElementById('employer')?.value || "",
+
+    maritalStatus: maritalStatus,
+    spouseName: document.getElementById('spouseName')?.value || "",
+    spouseDob: document.getElementById('spouseDob')?.value || "",
+    spouseOccupation: document.getElementById('spouseOccupation')?.value || "",
+
+    children: children.map(c => c.name).join(", "),
+    dependentParents: document.getElementById('dependentParents')?.value || "",
+
+    monthlyIncome: document.getElementById('monthlyIncome')?.value || "",
+    spouseIncome: document.getElementById('spouseIncome')?.value || "",
+    monthlyExpenses: document.getElementById('monthlyHousehold')?.value || "",
+    investableSurplus: document.getElementById('surplus-val')?.textContent || "",
+
+    sip: document.getElementById('currentSIP')?.value || "",
+    investments: document.getElementById('currentInvestments')?.value || "",
+    insurance: document.getElementById('existingInsurance')?.value || "",
+    liabilities: document.getElementById('liabilities')?.value || "",
+
+    goals: selectedGoals.join(", "),
+    retirementAge: document.getElementById('retirementAge')?.value || "",
+    retirementNeed: document.getElementById('retirementMonthlyNeed')?.value || "",
+
+    riskProfile: risk,
+    experience: experience,
+    reaction: reaction,
+
+    heardFrom: document.getElementById('hearAboutUs')?.value || "",
+    notes: document.getElementById('additionalNotes')?.value || ""
+
   };
 
-  fetch("https://script.google.com/macros/s/AKfycbxOFGdakKyNTeK9eZOUGqGbtr--rKtaki_A919bYDhmXPg-PTnH2VEb_M3TjOJnkiSoLg/exec", {
+  fetch("https://script.google.com/macros/s/AKfycbyQiG_Y4G5uApNGJBNLMeAN-ilZJ7nUBQ6dAtaV7U394I-3asy8fPsIuimpi3ZdQjX0dw/exec", {
     method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
     body: JSON.stringify(formData)
   })
   .then(res => res.text())
@@ -682,10 +720,11 @@
     document.getElementById('success-screen').style.display = 'block';
 
     let html = '';
-    if (name) html += `<p>👤 Name: <strong>${name}</strong></p>`;
-    if (income) html += `<p>💰 Monthly Income: <strong>₹${parseInt(income).toLocaleString('en-IN')}</strong></p>`;
+
+    if (formData.name) html += `<p>👤 Name: <strong>${formData.name}</strong></p>`;
+    if (formData.monthlyIncome) html += `<p>💰 Monthly Income: <strong>₹${parseInt(formData.monthlyIncome).toLocaleString('en-IN')}</strong></p>`;
     if (selectedGoals.length) html += `<p>🎯 Goals Selected: <strong>${selectedGoals.length}</strong></p>`;
-    if (retAge) html += `<p>🏖️ Target Retirement Age: <strong>${retAge}</strong></p>`;
+    if (formData.retirementAge) html += `<p>🏖️ Target Retirement Age: <strong>${formData.retirementAge}</strong></p>`;
     if (children.length) html += `<p>👶 Children: <strong>${children.map(c=>c.name||'Child').join(', ')}</strong></p>`;
 
     document.getElementById('summary-content').innerHTML = html;
